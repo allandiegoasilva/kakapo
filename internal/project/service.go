@@ -16,7 +16,6 @@ func NewService(i ProjectRepositoryInput) *ProjectService {
 
 func (p *ProjectService) Create(i ProjectCreateInput) (*Project, error) {
 	project, err := NewProject(i)
-
 	if err != nil {
 		return nil, err
 	}

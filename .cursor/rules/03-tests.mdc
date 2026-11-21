@@ -1,0 +1,21 @@
+---
+description: All tests live in tests/ at the repository root
+alwaysApply: true
+---
+
+# Tests
+
+Every test lives in `tests/` at the repository root. Do not add `*_test.go` under `internal/` or `cmd/`.
+
+Mirror the context under test:
+
+```
+tests/project/
+tests/user/
+tests/app/
+tests/infra/postgres/
+```
+
+- The test package ends with `_test` and imports the code under test via `kakapo/internal/...`
+- Assert the public behavior of that context. Production logic stays in `internal`
+- Run the suite with `make test` (`go test ./...`)

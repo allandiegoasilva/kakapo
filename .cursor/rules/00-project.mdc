@@ -1,0 +1,20 @@
+---
+description: Kakapo conventions; do not invent a layer, library, or parallel flow
+alwaysApply: true
+---
+
+# Project
+
+Kakapo is an open-source service for user management and role-based access control. It manages users, roles, and permissions so other applications can delegate identity and authorization.
+
+Mirror `internal/project` and `internal/user`. Do not invent a folder, library, layer, or parallel flow.
+
+- Code, files, and identifiers in English
+- No comments in code
+- Format with `gofumpt`. Lint with `golangci-lint` (`make check`)
+- Conventional commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`
+- HTTP already enters through Echo in `cmd/kakapo`. Do not add another router
+- Tests live in `tests/` at the repository root
+- Rules `01`–`04` override generic Go or HTTP framework habits
+
+If the pattern is not in the repo, ask. Do not introduce a new stack.

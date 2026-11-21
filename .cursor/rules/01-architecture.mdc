@@ -1,0 +1,48 @@
+---
+description: Domain at the internal root, application in app, external access in infra/<service>
+alwaysApply: true
+---
+
+# Architecture
+
+`internal` holds the application code. Outside it sit the process (`cmd`), the tests (`tests`), and tool config.
+
+```
+cmd/kakapo
+  → internal/app
+  → internal/<context>
+  ← internal/infra/<service>
+```
+
+| Layer | Where | May | Must not |
+|---|---|---|---|
+| Domain | `internal/<context>` (`user`, `project`, `shared`) | entity, value object, service, contract, event | import `app`, `infra`, Echo, a driver, or an SDK |
+| Application | `internal/app` | route, handler, edge DTO, call a service | SQL, driver, SDK, domain rule |
+| Infra | `internal/infra/<service>` | implement a contract and import that service's library | domain rule, import `app` |
+| Process | `cmd/kakapo` | start the server and inject infra into the domain | business rule |
+
+A new context is born at `internal/<context>`, beside `project`. Do not create `internal/domain`, `internal/core`, or `pkg/`.
+
+`internal/shared` and `internal/shared/vo` are the shared domain. App and infra may use them.
+
+## Infra
+
+The folder name is the external system, not the action. Each library or external service gets its own folder.
+
+- `internal/infra/postgres` — driver and SQL repositories
+- `internal/infra/redis` — Redis client
+- `internal/infra/s3` — object storage
+
+The contract is born in the domain. The implementation is born in infra and translates a driver error into `shared.AppError`. It does not return a driver type to `app` or the domain. The DSN and the client come in through the constructor.
+
+```go
+type ProjectRepository interface {
+    Create(p *Project) error
+}
+```
+
+```go
+func NewProjectRepository(pool *pgxpool.Pool) project.ProjectRepository {
+    return &ProjectRepository{pool: pool}
+}
+```

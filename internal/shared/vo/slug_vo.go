@@ -1,9 +1,10 @@
 package vo
 
 import (
-	"kakapo/internal/shared"
 	"regexp"
 	"strings"
+
+	"kakapo/internal/shared"
 )
 
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)

@@ -1,12 +1,13 @@
 package project
 
 import (
-	"kakapo/internal/shared"
-	"kakapo/internal/shared/vo"
 	"time"
 
-	"github.com/google/uuid"
+	"kakapo/internal/shared"
+	"kakapo/internal/shared/vo"
 )
+
+const ProjectPrefixId = "prj"
 
 type Project struct {
 	Id          string    `json:"id"`
@@ -28,7 +29,6 @@ func NewProject(i ProjectCreateInput) (*Project, error) {
 	now := time.Now()
 
 	slug, err := vo.NewSlugVO(i.Name)
-
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +38,7 @@ func NewProject(i ProjectCreateInput) (*Project, error) {
 	}).Value()
 
 	return &Project{
-		Id:          uuid.NewString(),
+		Id:          vo.GenerateID(ProjectPrefixId),
 		Name:        vo.NewCleanStringVO(i.Name).Value(),
 		Description: description,
 		Slug:        slug.Value(),

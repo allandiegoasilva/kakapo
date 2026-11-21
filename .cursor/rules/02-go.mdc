@@ -1,0 +1,16 @@
+---
+description: Go style for Kakapo domain and application code
+globs: "**/*.go"
+alwaysApply: false
+---
+
+# Go
+
+- Package name matches the directory. Constructor `NewX`. Input is a struct (`ProjectCreateInput`)
+- A service receives the domain contract through an input struct, as in `NewService`
+- Application errors use `shared.ValidationError`, `NotFoundError`, `UnauthorizedError`, or `InternalServerError`
+- IDs use `vo.GenerateID(prefix)` (`prj`, `usr`). Edge strings use `vo.NewCleanStringVO` and `vo.NewSlugVO`
+- Events use `Raise` / `PullEvents`. Event name is `context.action` (`project.created`)
+- JSON tags are snake_case on exposed fields. A secret has no tag
+- Internal imports use the `kakapo/` prefix
+- No comments. No debug `fmt.Println`. `gofumpt` formats the file

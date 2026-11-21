@@ -4,5 +4,4 @@ vendor/
 bin/
 tmp/
 .idea/
-.vscode/
 *.log

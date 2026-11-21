@@ -1,0 +1,15 @@
+---
+description: Basic contributing rules for the Kakapo repository
+alwaysApply: true
+---
+
+# Contributing
+
+Stay inside the product: user management and role-based access control. A change covers users, roles, permissions, or the access decision around them.
+
+- One concern per branch and per pull request. Branch from the default branch
+- Conventional Commits, subject in English, imperative, no trailing period. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`
+- Run `make check` before the change is ready. It formats, lints, and tests
+- Enable the hooks with `pre-commit install` and `pre-commit install --hook-type commit-msg`
+- Ask before adding a dependency, a context, or a new external service under `infra/`
+- Tests belong in `tests/`. Docs and identifiers stay in English. No comments in code
