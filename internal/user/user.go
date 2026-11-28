@@ -7,7 +7,10 @@ import (
 	"kakapo/internal/shared/vo"
 )
 
-type UserStatus string
+type (
+	UserStatus string
+	UserEvent  string
+)
 
 const userPrefixId = "usr"
 
@@ -16,6 +19,10 @@ const (
 	UserInvite   UserStatus = "INVITED"
 	UserInactive UserStatus = "INACTIVE"
 	UserBanned   UserStatus = "BANNED"
+)
+
+const (
+	UserCreated UserEvent = "USER_CREATED"
 )
 
 type User struct {
@@ -30,36 +37,49 @@ type User struct {
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
-	events    []shared.DomainEvent[any]
+	events    []*shared.DomainEvent[any]
 }
 
 type UserCreateInput struct {
-	Name        string      `json:"name"`
-	Lastname    string      `json:"lastname"`
-	Avatar      *string     `json:"avatar"`
-	Password    *string     `json:"password"`
-	Status      *UserStatus `json:"status"`
-	Observation *string     `json:"observation"`
+	Name        string  `json:"name"`
+	Lastname    string  `json:"lastname"`
+	Avatar      *string `json:"avatar"`
+	Password    *string
+	Observation *string `json:"observation"`
 }
 
 func NewUser(i UserCreateInput) (*User, error) {
 	now := time.Now()
 
-	return &User{
+	description := vo.NewCleanStringVO(*i.Observation, vo.CleanStringOptions{
+		MaxLength: 350,
+	}).Value()
+
+	entity := &User{
 		Id:          vo.GenerateID(userPrefixId),
 		Name:        vo.NewCleanStringVO(i.Name).Value(),
 		Lastname:    vo.NewCleanStringVO(i.Lastname).Value(),
 		Avatar:      i.Avatar,
-		Password:    i.Password,
-		Observation: i.Observation,
-		Status:      *i.Status,
+		Observation: &description,
+		Status:      UserInvite,
+		LastLogin:   nil,
 		CreatedAt:   now,
 		UpdatedAt:   now,
-		events:      []shared.DomainEvent[any]{},
-	}, nil
+		events:      []*shared.DomainEvent[any]{},
+	}
+
+	event := shared.NewDomainEvent(shared.NewDomainInput[any]{
+		EventName:   string(UserCreated),
+		AggregateID: entity.Id,
+		Payload:     *entity,
+	})
+
+	entity.events = append(entity.events, event)
+
+	return entity, nil
 }
 
-func (u *User) PullEvents() []shared.DomainEvent[any] {
+func (u *User) PullEvents() []*shared.DomainEvent[any] {
 	events := u.events
 	u.events = nil
 
