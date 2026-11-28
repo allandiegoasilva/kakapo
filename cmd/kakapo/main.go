@@ -1,11 +1,9 @@
 package main
 
 import (
-	"github.com/labstack/echo/v5"
+	"kakapo/internal/app"
 )
 
 func main() {
-	e := echo.New()
-
-	e.Start(":8000")
+	app.StartServer()
 }
